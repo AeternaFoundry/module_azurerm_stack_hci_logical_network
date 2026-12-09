@@ -29,5 +29,15 @@ resource "azurerm_stack_hci_logical_network" "stack_hci_logical_networks" {
     }
     vlan_id = each.value.subnet.vlan_id
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
