@@ -100,6 +100,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stack_hci_logical_networks : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_logical_networks : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.custom_location_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_logical_networks : (
         length(v.virtual_switch_name) > 0
       )
     ])
@@ -111,7 +127,7 @@ EOT
         contains(["Dynamic", "Static"], v.subnet.ip_allocation_method)
       )
     ])
-    error_message = "must be one of: Dynamic, Static"
+    error_message = "must be one of: \"Dynamic\", \"Static\""
   }
   validation {
     condition = alltrue([
@@ -137,6 +153,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
